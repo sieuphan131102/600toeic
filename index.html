@@ -54,6 +54,18 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 .stars{color:#f59e0b}.hide{display:none!important}
 .bars{display:flex;gap:6px;align-items:flex-end;height:70px}.bars div{flex:1;background:linear-gradient(var(--ac2),var(--ac));border-radius:6px 6px 0 0;min-height:3px}
 .tr{white-space:pre-wrap;font-size:15px;background:var(--acs);border-radius:12px;padding:10px 12px;margin-top:8px}
+body{touch-action:manipulation}
+#tlfb{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:22px;box-shadow:0 6px 18px rgba(60,60,200,.4);z-index:15;cursor:pointer}
+#tlsel{position:fixed;z-index:60;display:none;background:var(--ac);color:#fff;border:0;border-radius:99px;padding:9px 14px;font:700 14px inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+#tlbk{position:fixed;inset:0;background:#0007;z-index:70;display:none}
+#tl{position:fixed;left:0;right:0;bottom:0;z-index:71;max-width:640px;margin:0 auto;background:var(--bg);color:var(--tx);border-radius:24px 24px 0 0;height:86vh;height:86dvh;display:none;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+#tl.on,#tlbk.on{display:flex}#tlbk.on{display:block}
+#tl .hd{padding:10px 16px 0}#tl .hd i{display:block;width:44px;height:5px;border-radius:9px;background:var(--bd);margin:0 auto 10px}
+#tlb{flex:1;overflow:auto;padding:4px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#tl textarea{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font:17px/1.4 inherit;font-family:inherit;resize:vertical}
+#tl .tabs{position:static;padding:8px 0 6px}
+.wc{display:inline-block;margin:3px;padding:5px 11px;border-radius:99px;background:var(--card);border:1px solid var(--bd);cursor:pointer;font-size:14px;color:var(--tx)}
+.wc:active{background:var(--acs)}
 </style></head><body>
 <div id="app"></div>
 <nav id="nav"><a href="#" data-n="home"><b>🏠</b>Home</a><a href="#learn" data-n="learn"><b>📚</b>Bài học</a><a href="#srs" data-n="srs"><b>🧠</b>Ôn tập</a><a href="#test" data-n="test"><b>📝</b>Test</a><a href="#me" data-n="me"><b>⚙️</b>Tôi</a></nav>
@@ -64,7 +76,7 @@ let D,AW=[],S={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-function load(){try{S=JSON.parse(localStorage.getItem('t600')||'{}')}catch(e){S={}}S.w=S.w||{};S.bm=S.bm||[];S.sc=S.sc||{};S.ans=S.ans||{};S.days=S.days||{};S.xp=S.xp||0;S.tests=S.tests||[];S.set=Object.assign({rate:.9,theme:'auto',vi:true},S.set||{})}
+function load(){try{S=JSON.parse(localStorage.getItem('t600')||'{}')}catch(e){S={}}S.w=S.w||{};S.bm=S.bm||[];S.sc=S.sc||{};S.ans=S.ans||{};S.days=S.days||{};S.xp=S.xp||0;S.tests=S.tests||[];S.hist=S.hist||[];S.nb=S.nb||[];S.set=Object.assign({rate:.9,theme:'auto',vi:true,tl:true},S.set||{})}
 function save(){try{localStorage.setItem('t600',JSON.stringify(S))}catch(e){}}
 function theme(){const t=S.set.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
 function act(n=1){S.days[today()]=(S.days[today()]||0)+n}
@@ -155,7 +167,7 @@ function V_dict(){return `<div class="row"><a href="#" class="btn sm s">‹</a><
 function V_me(){const last=[...Array(7)].map((_,i)=>S.days[today()-6+i]||0),mx=Math.max(1,...last),lr=AW.filter(w=>(S.w[w.id]||{}).b>=1).length,mast=AW.filter(w=>(S.w[w.id]||{}).b>=5).length;
 return `<h1>Tôi</h1><div class="grid" style="margin-top:12px"><div class="card c"><div class="mut">Đã học</div><b style="font-size:24px">${lr}</b></div><div class="card c"><div class="mut">Thuộc tốt</div><b style="font-size:24px">${mast}</b></div></div>
 <div class="card"><b>7 ngày qua</b><div class="bars" style="margin-top:10px">${last.map(v=>`<div style="height:${v/mx*100}%"></div>`).join('')}</div></div>
-<h2>Cài đặt</h2><div class="card"><div class="row"><span class="sp">Giao diện</span><select id="st" style="width:auto"><option value="auto">Tự động</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div><div class="row" style="margin-top:12px"><span class="sp">Tốc độ đọc</span><select id="sr" style="width:auto"><option value="0.7">Chậm</option><option value="0.9">Vừa</option><option value="1.05">Nhanh</option></select></div><div class="row" style="margin-top:12px"><span class="sp">Hiện nghĩa tiếng Việt</span><input type="checkbox" id="sv" ${S.set.vi?'checked':''}></div></div>
+<h2>Cài đặt</h2><div class="card"><div class="row"><span class="sp">Giao diện</span><select id="st" style="width:auto"><option value="auto">Tự động</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div><div class="row" style="margin-top:12px"><span class="sp">Tốc độ đọc</span><select id="sr" style="width:auto"><option value="0.7">Chậm</option><option value="0.9">Vừa</option><option value="1.05">Nhanh</option></select></div><div class="row" style="margin-top:12px"><span class="sp">Hiện nghĩa tiếng Việt</span><input type="checkbox" id="sv" ${S.set.vi?'checked':''}></div><div class="row" style="margin-top:12px"><span class="sp">Trợ lý dịch (bôi đen / chạm 2 lần)</span><input type="checkbox" id="stl" ${S.set.tl?'checked':''}></div></div>
 <div class="card"><b>Cài app & dùng offline</b><div class="mut" style="margin:4px 0 10px">Android/Chrome: menu ⋮ → "Cài đặt ứng dụng". iPhone/Safari: Chia sẻ → "Thêm vào MH chính".</div><button class="btn w" id="inst" style="margin-bottom:8px;display:none">📲 Cài đặt ứng dụng</button><button class="btn s w" data-offline>⬇ Tải toàn bộ ảnh đề để dùng offline</button><div class="mut" id="offm" style="margin-top:6px"></div></div>
 <div class="card"><b>Sao lưu tiến độ</b><div class="row" style="margin-top:8px"><button class="btn s sp" data-export>Xuất</button><label class="btn s sp">Nhập<input type="file" id="imp" accept=".json" hidden></label></div><button class="btn r w" style="margin-top:10px" data-reset-all>Xóa toàn bộ tiến độ</button></div><p class="mut c">TOEIC 600 · nội dung theo sách 600 Essential Words for the TOEIC Test</p>`}
 /* ---------- router ---------- */
@@ -194,10 +206,87 @@ else if(d.export!==undefined){const a=document.createElement('a');a.href=URL.cre
 else if(d.resetAll!==undefined){if(confirm('Xóa toàn bộ tiến độ?')){S={};try{localStorage.removeItem('t600')}catch(x){}load();route()}}
 else if(t.id==='inst'&&window._ip){window._ip.prompt()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='dq'||t.id==='dbm'){const q=$('#dq').value.toLowerCase(),b=$('#dbm').checked;document.querySelectorAll('#dl>div').forEach(x=>x.classList.toggle('hide',!(x.dataset.s.includes(q)&&(!b||S.bm.includes(x.dataset.id)))))}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='rt'){S.set.rate=+t.value;save()}if(t.id==='st'){S.set.theme=t.value;theme();save()}else if(t.id==='sr'){S.set.rate=+t.value;save()}else if(t.id==='sv'){S.set.vi=t.checked;save()}else if(t.id==='imp'){const f=t.files[0];if(f)f.text().then(x=>{try{S=JSON.parse(x);save();load();alert('Đã nhập');route()}catch(er){alert('File lỗi')}})}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='rt'){S.set.rate=+t.value;save()}if(t.id==='st'){S.set.theme=t.value;theme();save()}else if(t.id==='sr'){S.set.rate=+t.value;save()}else if(t.id==='sv'){S.set.vi=t.checked;save()}else if(t.id==='stl'){S.set.tl=t.checked;save();$('#tlfb').style.display=t.checked?'block':'none'}else if(t.id==='imp'){const f=t.files[0];if(f)f.text().then(x=>{try{S=JSON.parse(x);save();load();alert('Đã nhập');route()}catch(er){alert('File lỗi')}})}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e;const b=$('#inst');if(b)b.style.display='flex'});
 window.addEventListener('hashchange',route);
-load();theme();
+/* ---------- Trợ lý dịch ---------- */
+const VN=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+const TL={open:false,tab:'t',dir:'auto',q:'',res:null,dq:'',sel:''};
+const LN={en:'Tiếng Anh',vi:'Tiếng Việt'};
+const cache=new Map();
+function curDir(q){return TL.dir==='auto'?(VN.test(q)?'vi-en':'en-vi'):TL.dir}
+async function jget(url,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function tr(text,dir){const [f,t]=dir.split('-'),k=dir+'|'+text;if(cache.has(k))return cache.get(k);let out='';
+try{const j=await jget(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${f}&tl=${t}&dt=t&q=${encodeURIComponent(text)}`);out=j[0].map(x=>x[0]).join('')}catch(e){
+try{const j=await jget(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${f}|${t}`);out=j.responseData.translatedText}catch(e2){throw new Error('offline')}}
+if(!out)throw new Error('empty');cache.set(k,out);return out}
+function localFind(q){q=q.trim().toLowerCase();if(!q||q.length<2)return[];
+if(VN.test(q)||!/^[a-z' -]+$/.test(q)){const r=AW.filter(w=>w.vi.toLowerCase().split(/[;,]/).some(x=>x.trim()===q||(q.length>2&&x.includes(q)))).slice(0,4);return r}
+const one=!/\s/.test(q);return AW.filter(w=>{const h=w.w.toLowerCase();return h===q||(one&&q.length>3&&q.startsWith(stem(h))&&stem(h).length>=4)||(!one&&q.includes(h)&&h.length>3)}).slice(0,3)}
+function bookEx(q){q=q.trim().replace(/[^\w' -]/g,'');if(q.length<3||q.length>40)return[];const r=new RegExp('\\b'+q.replace(/\s+/g,'\\s+')+'\\w*','i'),o=[];for(const w of AW){for(const e of w.ex){if(r.test(e)){o.push({e,w});break}}if(o.length>=3)break}return o}
+function mk(){if($('#tl'))return;const d=document.createElement('div');d.innerHTML=`<div id="tlbk"></div><div id="tl" role="dialog" aria-label="Trợ lý dịch"><div class="hd"><i></i><div class="row"><h3 class="sp">🌐 Trợ lý dịch</h3><button class="btn sm s" data-tl="close">Đóng</button></div><div class="tabs" id="tltabs"></div></div><div id="tlb"></div></div><button id="tlsel">🌐 Dịch</button><button id="tlfb" aria-label="Mở trợ lý dịch">🌐</button>`;[...d.children].forEach(x=>document.body.appendChild(x));$('#tlfb').style.display=S.set.tl?'block':'none';
+$('#tlsel').addEventListener('mousedown',e=>e.preventDefault());$('#tlsel').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+$('#tlsel').addEventListener('click',()=>{const s=TL.sel;hideSel();try{getSelection().removeAllRanges()}catch(e){}openTool(s,true)});
+$('#tlfb').addEventListener('click',()=>openTool('',false));$('#tlbk').addEventListener('click',closeTool)}
+function hideSel(){const b=$('#tlsel');if(b)b.style.display='none'}
+function openTool(text,auto,tab){mk();TL.open=true;hideSel();if(text){TL.q=text.trim().slice(0,500);TL.dir='auto'}TL.tab=tab||'t';TL.res=null;$('#tl').classList.add('on');$('#tlbk').classList.add('on');$('#tlfb').style.display='none';tabs();render();if(auto&&TL.q)go();else if(!TL.q){const t=$('#tq');t&&setTimeout(()=>t.focus(),150)}}
+function closeTool(){TL.open=false;try{speechSynthesis.cancel()}catch(e){}$('#tl').classList.remove('on');$('#tlbk').classList.remove('on');$('#tlfb').style.display=S.set.tl?'block':'none'}
+function tabs(){$('#tltabs').innerHTML=[['t','Dịch'],['d','Từ điển'],['h','Lịch sử'],['n','Sổ từ ('+S.nb.length+')']].map(x=>`<a href="#" data-tl="tab" data-v="${x[0]}" class="${x[0]===TL.tab?'on':''}">${x[1]}</a>`).join('')}
+function lbl(){const [f,t]=curDir(TL.q).split('-');$('#lf').textContent=LN[f];$('#lt').textContent=LN[t];$('#la').style.opacity=TL.dir==='auto'?1:.45}
+function render(){const b=$('#tlb');
+if(TL.tab==='t'){b.innerHTML=`<div class="row" style="margin-bottom:8px;flex-wrap:wrap"><span class="chip" id="lf"></span><button class="ib" data-tl="swap" aria-label="Đổi chiều">⇄</button><span class="chip" id="lt"></span><span class="sp"></span><button class="btn sm s" id="la" data-tl="auto">Tự nhận diện</button></div><textarea id="tq" rows="3" placeholder="Nhập hoặc dán văn bản…"></textarea><div class="row" style="margin:10px 0"><button class="btn sp" data-tl="go">Dịch</button><button class="ib" data-tl="srcsay" aria-label="Nghe">🔊</button><button class="ib" data-tl="paste" aria-label="Dán">📋</button><button class="ib" data-tl="clear" aria-label="Xóa">✕</button></div><div id="tres"></div>`;const q=$('#tq');q.value=TL.q;q.oninput=()=>{TL.q=q.value;lbl()};q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};lbl();res()}
+else if(TL.tab==='d'){b.innerHTML=`<div class="row"><input type="search" id="dqi" placeholder="Tra từ tiếng Anh…" autocapitalize="off"><button class="btn" data-tl="dgo">Tra</button></div><div id="dres" style="margin-top:12px"></div>`;const i=$('#dqi');i.value=TL.dq;i.onkeydown=e=>{if(e.key==='Enter')dict()};if(TL.dq)dict()}
+else if(TL.tab==='h'){b.innerHTML=S.hist.length?`<div class="row" style="margin-bottom:8px"><span class="mut sp">${S.hist.length} mục gần đây</span><button class="btn sm s" data-tl="hclr">Xóa hết</button></div>`+S.hist.map((h,i)=>`<div class="card" data-tl="hload" data-i="${i}" style="cursor:pointer;padding:12px"><div>${esc(h.s)}</div><div class="mut">${esc(h.t)}</div></div>`).join(''):'<p class="mut c" style="margin-top:30px">Chưa có lịch sử dịch.</p>'}
+else{b.innerHTML=S.nb.length?`<div class="row" style="margin-bottom:8px"><button class="btn sm s" data-tl="nhide">👁 Ẩn/hiện nghĩa</button><span class="sp"></span><button class="btn sm s" data-tl="ncopy">Sao chép tất cả</button></div><div id="nbl">`+S.nb.map((h,i)=>`<div class="card" style="padding:12px"><div class="row"><b class="sp">${esc(h.s)}</b><button class="ib" data-tl="say" data-t="${esc(h.s)}">🔊</button><button class="ib" data-tl="ndel" data-i="${i}">🗑</button></div><div class="nbt mut">${esc(h.t)}</div></div>`).join('')+'</div>':'<p class="mut c" style="margin-top:30px">Sổ từ trống. Bấm ⭐ ở kết quả dịch để lưu từ/câu cần nhớ.</p>'}}
+function localCard(arr){return arr.map(w=>`<div class="card" style="border-color:var(--ac)"><div class="row"><span class="chip">📖 Trong sách · Bài ${w.L}</span><span class="sp"></span><button class="ib" data-tl="say" data-t="${esc(w.w)}">🔊</button></div><div style="margin-top:6px"><span class="word">${esc(w.w)}</span> <span class="pos">${w.p}.</span></div><div style="color:var(--ac);font-weight:600">${esc(w.vi)}</div><div class="mut">${esc(w.d)}</div>${w.ex[0]?`<div class="ex">${hl(w.ex[0],w.w)}</div>`:''}<a class="chip" href="#l-${w.L}-v" data-tl="close" style="text-decoration:none;display:inline-block;margin-top:8px">Mở bài ${w.L} →</a></div>`).join('')}
+function res(){const el=$('#tres');if(!el)return;const r=TL.res,q=TL.q.trim();if(!q){el.innerHTML='<p class="mut c" style="margin-top:20px">Bôi đen hoặc chạm 2 lần vào từ bất kỳ trong app để dịch nhanh.</p>';return}
+const dir=curDir(q),to=dir.split('-')[1];let h=localCard(localFind(q));
+if(r&&r.busy)h+='<div class="card c mut">⏳ Đang dịch…</div>';
+else if(r&&r.err)h+=`<div class="card" style="background:var(--bads)"><b>Không dịch trực tuyến được</b><div class="mut">${r.err==='offline'?'Cần có mạng (và mở bản app đã cài). Từ trong sách vẫn tra offline được.':'Kết quả trống, thử lại.'}</div><button class="btn sm s" style="margin-top:8px" data-tl="go">Thử lại</button></div>`;
+else if(r&&r.t){const sv=S.nb.some(x=>x.s===r.s);h+=`<div class="card"><div class="mut">${LN[to]}</div><div style="font-size:19px;font-weight:600;margin:4px 0 10px;white-space:pre-wrap">${esc(r.t)}</div><div class="row"><button class="ib" data-tl="say" data-t="${esc(r.t)}" data-l="${to}">🔊</button><button class="ib" data-tl="copy" aria-label="Sao chép">📄</button><button class="ib" data-tl="save">${sv?'⭐':'☆'}</button><span class="sp"></span><button class="btn sm s" data-tl="swapgo">Dịch ngược</button></div></div>`}
+if(dir==='en-vi'){const ws=[...new Set((q.match(/[A-Za-z][A-Za-z'-]*/g)||[]))];if(ws.length>1&&ws.length<=40)h+=`<div class="mut" style="margin-top:6px">Chạm từng từ để tra nghĩa:</div><div>${ws.map(w=>`<span class="wc" data-tl="word" data-t="${esc(w)}">${esc(w)}</span>`).join('')}</div>`;
+const be=bookEx(q);if(be.length)h+='<h2 style="font-size:15px">Câu ví dụ trong sách</h2>'+be.map(x=>`<div class="ex">${hl(x.e,q)} <a href="#" data-say="${esc(x.e)}" style="text-decoration:none">🔊</a><div class="mut">từ: ${esc(x.w.w)} · bài ${x.w.L}</div></div>`).join('')}
+el.innerHTML=h}
+async function go(){const q=TL.q.trim();if(!q)return;if(TL.tab!=='t'){TL.tab='t';tabs();render()}const dir=curDir(q);TL.res={busy:1,s:q};res();try{const t=await tr(q,dir);if(TL.q.trim()!==q)return;TL.res={s:q,t,dir};S.hist=S.hist.filter(x=>x.s!==q);S.hist.unshift({s:q,t,dir});S.hist=S.hist.slice(0,40);save();act()}catch(e){TL.res={err:e.message||'x'}}res()}
+async function dict(){const w=$('#dqi').value.trim().toLowerCase();TL.dq=w;const el=$('#dres');if(!w)return;let h=localCard(localFind(w));el.innerHTML=h+'<div class="card c mut">⏳ Đang tra…</div>';
+try{const j=await jget('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));const e=j[0],ph=(e.phonetics||[]).find(p=>p.audio)||{},tx=e.phonetic||(e.phonetics.find(p=>p.text)||{}).text||'';
+h+=`<div class="card"><div class="row"><span class="word">${esc(e.word)}</span><span class="mut">${esc(tx)}</span><span class="sp"></span><button class="ib" data-tl="say" data-t="${esc(e.word)}">🔊</button>${ph.audio?`<button class="ib" data-tl="aud" data-u="${esc(ph.audio)}">🎧</button>`:''}</div>`+e.meanings.slice(0,4).map(m=>`<div style="margin-top:12px"><span class="chip">${esc(m.partOfSpeech)}</span>${m.definitions.slice(0,3).map(d=>`<div style="margin:8px 0"><div>${esc(d.definition)} <a href="#" data-tl="trd" data-t="${esc(d.definition)}" style="font-size:13px;white-space:nowrap">Dịch</a></div><div class="tdv" style="color:var(--ac)"></div>${d.example?`<div class="ex mut">${esc(d.example)}</div>`:''}</div>`).join('')}${(m.synonyms||[]).length?`<div>${m.synonyms.slice(0,6).map(s=>`<span class="wc" data-tl="word" data-t="${esc(s)}">${esc(s)}</span>`).join('')}</div>`:''}</div>`).join('')+'</div>'}
+catch(x){h+=`<div class="card mut">Không tìm thấy trong từ điển trực tuyến${navigator.onLine?'':' (đang offline)'}. Thử tab Dịch.</div><button class="btn s w" data-tl="gotr">Dịch "${esc(w)}"</button>`}
+el.innerHTML=h}
+function tsay(t,l){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l==='vi'?'vi-VN':'en-US';u.rate=l==='vi'?1:S.set.rate;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tl]');if(!t)return;const d=t.dataset,k=d.tl;if(k!=='close'||t.tagName!=='A')e.preventDefault();
+if(k==='close')closeTool();
+else if(k==='tab'){TL.tab=d.v;tabs();render()}
+else if(k==='go')go();
+else if(k==='swap'){const [f,to]=curDir(TL.q).split('-');TL.dir=to+'-'+f;if(TL.res&&TL.res.t){TL.q=TL.res.t}render();go()}
+else if(k==='swapgo'){const r=TL.res;if(r&&r.t){const [f,to]=curDir(r.s).split('-');TL.dir=to+'-'+f;TL.q=r.t;render();go()}}
+else if(k==='auto'){TL.dir='auto';lbl();if(TL.q)go()}
+else if(k==='clear'){TL.q='';TL.res=null;render();$('#tq').focus()}
+else if(k==='paste'){try{TL.q=(await navigator.clipboard.readText()).slice(0,500);render();go()}catch(x){$('#tq').focus();alert('Hãy dán thủ công vào ô (nhấn giữ → Dán).')}}
+else if(k==='srcsay')tsay(TL.q,curDir(TL.q).split('-')[0]);
+else if(k==='say')tsay(d.t,d.l);
+else if(k==='copy'){try{await navigator.clipboard.writeText(TL.res.t);t.textContent='✅'}catch(x){t.textContent='❌'}}
+else if(k==='save'){const r=TL.res,i=S.nb.findIndex(x=>x.s===r.s);i>=0?S.nb.splice(i,1):S.nb.unshift({s:r.s,t:r.t});S.nb=S.nb.slice(0,300);save();t.textContent=i>=0?'☆':'⭐';tabs()}
+else if(k==='word'){TL.dq=d.t;TL.tab='d';tabs();render()}
+else if(k==='dgo')dict();
+else if(k==='gotr'){TL.q=TL.dq;TL.tab='t';tabs();render();go()}
+else if(k==='aud'){try{new Audio(d.u).play()}catch(x){}}
+else if(k==='trd'){const o=t.closest('div').parentElement.querySelector('.tdv');o.textContent='…';try{o.textContent=await tr(d.t,'en-vi')}catch(x){o.textContent='(không dịch được khi offline)'}}
+else if(k==='hload'){const h=S.hist[+d.i];TL.q=h.s;TL.dir=h.dir||'auto';TL.res={s:h.s,t:h.t,dir:h.dir};TL.tab='t';tabs();render()}
+else if(k==='hclr'){S.hist=[];save();render()}
+else if(k==='ndel'){S.nb.splice(+d.i,1);save();tabs();render()}
+else if(k==='nhide'){document.querySelectorAll('.nbt').forEach(x=>x.classList.toggle('hide'))}
+else if(k==='ncopy'){try{await navigator.clipboard.writeText(S.nb.map(x=>x.s+' — '+x.t).join('\n'));t.textContent='✅ Đã chép'}catch(x){t.textContent='❌'}}});
+/* selection icon + double tap */
+let selT,lt=0,lx=0,ly=0,lastOpen=0;const SKIP='[data-flip],.opt,button,.ab,select,input,textarea,a,nav,#tl,#tlsel,#zoom,.tabs';
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(!S.set.tl||TL.open)return hideSel();const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return hideSel();const txt=s.toString().trim();if(txt.length<2||txt.length>500)return hideSel();const n=s.anchorNode&&(s.anchorNode.nodeType===3?s.anchorNode.parentElement:s.anchorNode);if(!n||!n.closest||!n.closest('#app')||n.closest('input,textarea,select'))return hideSel();
+TL.sel=txt;const r=s.getRangeAt(0).getBoundingClientRect(),b=$('#tlsel');if(!b)return;b.style.display='block';let top=r.bottom+12;if(top>innerHeight-130)top=Math.max(8,r.top-56);b.style.top=top+'px';b.style.left=Math.min(Math.max(8,r.left+r.width/2-45),innerWidth-110)+'px'},300)});
+function wordAtPoint(x,y){let r;if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset)}}if(!r||r.startContainer.nodeType!==3)return'';const t=r.startContainer.textContent,o=r.startOffset,re=/[\p{L}'’-]/u;let a=o,b=o;while(a>0&&re.test(t[a-1]))a--;while(b<t.length&&re.test(t[b]))b++;return t.slice(a,b).replace(/^['’-]+|['’-]+$/g,'')}
+document.addEventListener('touchend',e=>{if(!S.set.tl||TL.open||e.target.closest(SKIP))return;const t=e.changedTouches[0],now=Date.now();if(now-lt<320&&Math.hypot(t.clientX-lx,t.clientY-ly)<30){const w=wordAtPoint(t.clientX,t.clientY);lt=0;if(w.length>1){lastOpen=now;openTool(w,true)}}else{lt=now;lx=t.clientX;ly=t.clientY}},{passive:true});
+document.addEventListener('dblclick',e=>{if(!S.set.tl||TL.open||Date.now()-lastOpen<700||e.target.closest(SKIP))return;const w=(getSelection().toString().trim()||wordAtPoint(e.clientX,e.clientY));if(w.length>1&&w.length<=60){lastOpen=Date.now();openTool(w,true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TL.open)closeTool()});
+
+load();theme();mk();
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;d.lessons.forEach(l=>l.words.forEach((w,i)=>{w.id=l.n+'.'+i;w.L=l.n;AW.push(w)}));route()}).catch(()=>{app.innerHTML='<p class="c">Không tải được dữ liệu. Hãy kết nối mạng lần đầu.</p>'});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
